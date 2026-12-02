@@ -1,85 +1,98 @@
 # Modpack Doctor
 
-A private, browser-side Minecraft modpack crash and maintenance suite.
+A browser-based crash and maintenance toolkit for Minecraft modpacks: drop in a crash log or your mod folder and get a diagnosis, likely culprits and a fix plan, without uploading anything.
 
-**Live app:** https://mrhakan.github.io/modpack-doctor/
+[![Live demo](https://img.shields.io/badge/live%20demo-mrhakan.github.io%2Fmodpack--doctor-22c55e?style=for-the-badge&logo=githubpages&logoColor=white)](https://mrhakan.github.io/modpack-doctor/)
+![JavaScript](https://img.shields.io/badge/javascript-vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Minecraft](https://img.shields.io/badge/minecraft-Fabric%20%7C%20Forge%20%7C%20NeoForge%20%7C%20Quilt-62B47A?style=for-the-badge)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 
-Everything runs in the browser. Logs, JAR metadata, pack inventories, snapshots, and diagnostics stay local unless you explicitly copy or share a sanitized diagnosis summary.
+![Modpack Doctor diagnosing the sample Mixin crash](docs/screenshot.webp)
 
-## Core crash diagnosis
+Everything runs in your browser. Logs, JAR metadata, pack inventories and snapshots stay
+on your machine unless you copy or share a sanitized summary yourself.
 
-- Drag & drop `latest.log`, `debug.log`, crash reports, or PrismLauncher/MultiMC output
-- Multiple logs can be combined
-- Detects Minecraft, Fabric/Forge/NeoForge/Quilt, Java, OS, memory hints, and mod count
-- Dependency, duplicate-mod, Mixin, binary incompatibility, missing-class, Java, memory, config, native/GPU, OpenGL/LWJGL, datapack/resource and access-transform diagnostics
-- Evidence with line numbers
-- Suspect namespace ranking
-- Confidence estimates and health score
-- Markdown report export
+## Features
 
-## Doctor Lab
+### Crash diagnosis
 
-### Pack Scanner
+- Drop `latest.log`, `debug.log`, crash reports or PrismLauncher/MultiMC output; several files can be combined
+- Detects Minecraft version, loader (Fabric, Forge, NeoForge, Quilt), Java, OS, memory and mod count
+- Rule-based checks for dependency failures, duplicate mods, Mixin errors, binary incompatibilities, missing classes, Java version and memory problems, configs, native/GPU and OpenGL/LWJGL errors, datapacks/resources and access transformers
+- Evidence with line numbers, ranked suspect mods, confidence estimates and a health score
+- Report export as Markdown
 
-- Browser-side ZIP/JAR reader; no upload server
-- Scan `.jar`, `.zip`, `.mrpack`, selected folders, or directly granted Prism/Minecraft instance folders
-- Reads Fabric / Quilt / Forge / NeoForge mod metadata
-- Top-level and embedded JAR inventory
-- Dependency graph
-- Missing mandatory dependency detection
-- Duplicate mod IDs
-- Required-side / client-server mismatch checks
-- Compatibility overlap checks
-- Mixin surface map
-- Access Widener / Access Transformer inspector
-- Embedded library/version inspector
-- Config Doctor for JSON/TOML/YAML/properties-style files
-- Datapack/resource/world structural inspection
-- Safe Boot Profile suggestions
-- Per-mod update-risk / blast-radius score
-- Pack Health Dashboard
+### Doctor Lab
 
-### Working vs Broken
+**Pack scanner**
 
-- Working-pack vs broken-pack diff
-- Added / removed / version-changed mods
-- Config-change detection
-- Suspect Ranking 2.0 using pack changes + crash evidence + dependency/mixin blast radius
-- Client vs Server Doctor
-- Local pack snapshots
-- Rollback planner
-- What Changed? timeline
+- Reads `.jar`, `.zip`, `.mrpack`, selected folders or granted Prism/Minecraft instance folders with a built-in ZIP reader
+- Parses Fabric, Quilt, Forge and NeoForge metadata, including JARs embedded inside mods
+- Dependency graph, missing mandatory dependencies, duplicate mod IDs, client/server side mismatches
+- Mixin surface map, Access Widener / Access Transformer inspector, embedded library versions
+- Config checks for JSON, TOML, YAML and properties files, datapack/resource/world structure checks
+- Safe Boot profile suggestions, per-mod update-risk ("blast radius") score and a pack health dashboard
 
-### Interactive Debugger
+**Working vs broken**
 
-- Crash fingerprinting and previous-crash similarity
-- Binary Search Assistant for large suspect sets
-- Quarantine manifest
-- Ordered Automatic Fix Plan with confidence
-- Java Advisor
-- Memory Profiler
-- Startup Profiler
-- Performance Doctor
-- GPU / driver hints
-- Shader Doctor
-- Registry & World Doctor
-- Runtime Mixin / access diagnostics
-- Folder Watch mode for `logs/latest.log` through the browser File System Access API
+- Diff a working pack against a broken one: added, removed and version-changed mods, changed configs
+- Suspect ranking that combines pack changes, crash evidence and dependency/Mixin blast radius
+- Client vs server comparison, local pack snapshots, rollback planner and a "What changed?" timeline
 
-### Reports & tools
+**Interactive debugger**
 
-- Privacy Redactor for common usernames, paths, emails, IPs, UUIDs and obvious token fields
-- Sanitized GitHub/Discord issue-report generator
-- Shareable diagnosis-only URL fragments; full logs are not embedded
-- One-click full pack report
-- Browser-based Doctor CLI
-- Doctor Knowledge Base
-- Benchmark snapshots derived from logs and scans
+- Crash fingerprints and similarity to earlier crashes
+- Binary search assistant for large suspect sets, quarantine manifest and an ordered fix plan
+- Java advisor, memory, startup and performance checks, GPU/driver and shader hints, registry and world checks
+- Folder Watch for `logs/latest.log` via the File System Access API
 
-## Browser limitations
+**Reports and tools**
 
-The website never silently modifies your Minecraft instance. Quarantine, rollback, Safe Boot and fix plans are generated as instructions/manifests for you to apply. Direct folder access and Folder Watch require a browser that supports the File System Access API (typically Chromium-based browsers); normal ZIP/JAR/folder upload works as a fallback.
+- Privacy redactor for usernames, paths, e-mails, IPs, UUIDs and obvious token fields
+- Sanitized issue reports for GitHub or Discord, and shareable links that contain only the diagnosis (never the full log)
+- Full pack report, a browser-based "Doctor CLI", a knowledge base and benchmark snapshots
+
+## Usage
+
+Open the [live app](https://mrhakan.github.io/modpack-doctor/), drop a log and click
+**Analyze log**. Use **Load sample crash** to try it without your own files.
+
+Run it locally (no build step, no dependencies):
+
+```bash
+git clone https://github.com/MrHakan/modpack-doctor.git
+cd modpack-doctor
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+### Browser support
+
+Direct folder access and Folder Watch need the File System Access API (Chromium-based
+browsers such as Chrome or Edge). Elsewhere, normal file and folder upload still works.
 
 ## Safety
 
-Diagnostics are evidence-based heuristics, not proof. Always back up an instance or world before removing mods, regenerating configs, or changing versions.
+The app never changes your Minecraft instance. Quarantine, rollback, Safe Boot and fix
+plans are instructions or manifests that you apply yourself. Diagnoses are heuristics, not
+proof: back up your instance and worlds before removing mods or changing versions.
+
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `index.html`, `styles.css` | Crash-log intake and diagnosis UI |
+| `rules.js` | Crash detection rules (patterns, severity, explanation, fixes) |
+| `app.js` | Log parsing, environment detection, scoring and reports |
+| `zip-utils.js` | In-browser ZIP/JAR reader |
+| `pack-core.js`, `pack-extras.js` | Pack scanner and analysis (`MDPack`) |
+| `lab-ui.js`, `lab.css` | Doctor Lab interface |
+| `tests/smoke.mjs` | Node.js smoke test for the pack scanner |
+
+The Pages workflow (`.github/workflows/pages.yml`) checks syntax, builds a small test mod
+JAR and runs `node tests/smoke.mjs <jar>` against it before deploying.
+
+## License
+
+GPL-3.0. See [LICENSE](LICENSE).
